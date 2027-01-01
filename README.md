@@ -25,6 +25,15 @@
 
 ### A1. 云端出包（约 5~10 分钟，一次配置长期可用）
 
+**方式一：一键脚本（推荐，Windows 本机执行）**
+
+1. GitHub → Settings → Developer settings → Personal access tokens → **Tokens (classic)** → Generate new token，勾选 `repo` 与 `workflow`，生成后复制。
+2. 把 token 存成一行文本 `lenomusic-ios/.github-token`（已在 `.gitignore` 排除，切勿提交、切勿贴进聊天窗口）。
+3. 在本目录执行 `node tools/build-via-github.js`。脚本会自动：创建/复用公开仓库 `LenoMusic-iOS` → 推送本目录代码 → 触发 `workflow_dispatch` → 轮询 macOS runner → 下载 artifact → 解出 `../LenoMusic-unsigned.ipa` 并打印 SHA-256。之后每次改代码重跑同一条命令即可（加 `--repo 其它名字` 可换仓库名）。
+4. 若运行变红，把 Actions 运行页的日志文本发我，我改工作流或 Swift 源码后重跑。
+
+**方式二：手动网页上传**
+
 1. 注册/登录 GitHub，新建**公开**仓库（例如 `LenoMusic-iOS`），把本目录 `lenomusic-ios` 里的**全部内容作为仓库根目录**上传（网页端 Add file → Upload files 即可，包含 `.github` 隐藏目录；或用 `git push`）。
 2. 打开仓库 **Actions → Build unsigned IPA (no Mac / no Apple account) → Run workflow**（版本号留空即可）。首次需把 workflow 推到默认分支后才会出现在列表里。
 3. 等运行变绿，在该次运行页底部 **Artifacts** 下载 `LenoMusic-unsigned-ipa`，解压得到 `LenoMusic-unsigned.ipa` 和 `.sha256`。
@@ -67,7 +76,7 @@
 ## 已验证 / 待真机验证
 
 - 本机已跑：`tools/test_core.js` 21 项全过（MD5、酷我/酷狗解析、取链竞速回落 mobileInfo、全失败报错、榜单四平台并发 + 24h TTL + 失败保留旧缓存、QQ 歌词 base64、dispatch 异常分支）；`tools/test_e2e.js` 13 项全过；前端 9-16 号回归套件 287 项全过（适配层不改变前端行为）；JS 语法检查、Swift 括号配平静态检查通过。
-- 无 Mac 交付补充：`.github/workflows/build-unsigned-ipa.yml`（GitHub 免费 macOS runner + XcodeGen + `CODE_SIGNING_ALLOWED=NO` + 打 IPA + 校验 + 上传 artifact）已写好但**尚未在 GitHub 实跑**；同级 `../lenomusic-web/` 网页版已在本机跑通 29 项服务链路测试 + 11 项 Edge 端到端测试 + 截图目检。
+- 无 Mac 交付补充：`.github/workflows/build-unsigned-ipa.yml`（GitHub 免费 macOS runner + XcodeGen + `CODE_SIGNING_ALLOWED=NO` + 打 IPA + 校验 + 上传 artifact）与一键脚本 `tools/build-via-github.js`（建仓库→推送→触发→轮询→下载 IPA）已就绪，本目录已 `git init` 并首次提交；**云端编译尚未实跑，只差一个 GitHub PAT**（见 A1 方式一）。同级 `../lenomusic-web/` 网页版已在本机跑通 29 项服务链路测试 + 11 项 Edge 端到端测试 + 截图目检。
 - 本机**无法**验证：Swift 编译（无 Xcode，第一次由云端 runner 编译，日志报错发我改）、AVPlayer 真机预加载与 `readyToPlay` 时序、真机取链接口连通性（各平台接口随时可能变）、WKWebView `loadFileURL` + folder reference 的资源定位。
 
 ## 第二阶段待补清单
@@ -76,4 +85,4 @@
 2. 本地文件分享（UIActivityViewController + 文件 URL）。
 3. 网易 weapi 加密（AES-CBC + RSA 无填充），恢复官方搜索与官方取链；Swift 侧补一个 `crypto` action 用 CommonCrypto。
 4. 酷我歌词二进制解压（zlib，Swift 侧解压后回传文本）。
-5. 榜单的可播性探测（安卓版用 10 线程并发过滤 VIP 曲，iOS 版暂时靠 AVPlayer 预加载兜底）。
+5. 榜单可播性探测目前只对酷狗 TOP500 做了（JS 层 10 并发 / 8 秒预算的 mobileInfo 筛选）；其它平台靠 AVPlayer 预加载兜底。
