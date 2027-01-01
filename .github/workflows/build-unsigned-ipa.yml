@@ -43,10 +43,14 @@ jobs:
           if [ -z "$VER" ]; then VER=$(sed -n 's/.*MARKETING_VERSION: //p' project.yml | tr -d '"' | head -1); fi
           if [ -z "$VER" ]; then VER=1.0.18; fi
           echo "MARKETING_VERSION=$VER"
-          COMMON="-project LenoMusic.xcodeproj -configuration Release -sdk iphoneos -derivedDataPath build \
+          # 不用 -derivedDataPath：Xcode 16 起该参数要求必须同时给 -scheme，
+          # 而 XcodeGen 默认不生成 shared scheme（走 -target 分支会直接报 exit 64）。
+          # 改用 CONFIGURATION_BUILD_DIR 指定产物目录，对 -scheme / -target 都生效。
+          COMMON="-project LenoMusic.xcodeproj -configuration Release -sdk iphoneos \
+                  CONFIGURATION_BUILD_DIR=$(pwd)/build/Build/Products/Release-iphoneos \
+                  OBJROOT=$(pwd)/build/obj SYMROOT=$(pwd)/build/sym \
                   CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY= \
                   MARKETING_VERSION=$VER clean build"
-          # XcodeGen 一般生成 shared scheme；没有则退回 -target（不依赖 scheme 文件）
           if [ -f LenoMusic.xcodeproj/xcshareddata/xcschemes/LenoMusic.xcscheme ]; then
             xcodebuild -scheme LenoMusic $COMMON
           else
@@ -55,8 +59,8 @@ jobs:
 
       - name: Package unsigned IPA
         run: |
-          APP=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app' -type d | head -1)
-          if [ -z "$APP" ]; then echo "::error::找不到编译产物 .app"; find build -maxdepth 4 | head -40; exit 1; fi
+          APP=$(find build -name '*.app' -type d | head -1)
+          if [ -z "$APP" ]; then echo "::error::找不到编译产物 .app"; find build -maxdepth 5 | head -60; exit 1; fi
           echo "APP=$APP"
           rm -rf Payload && mkdir Payload
           cp -R "$APP" Payload/
