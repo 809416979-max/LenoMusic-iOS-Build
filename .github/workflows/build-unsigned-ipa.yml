@@ -31,8 +31,20 @@ jobs:
           xcrun --show-sdk-version --sdk iphoneos
           sw_vers
 
+      # Intel 镜像没有预编译 bottle，brew 每次从源码编译约 6 分钟；缓存 Cellar 可省掉这一步。
+      - name: Cache XcodeGen
+        uses: actions/cache@v4
+        with:
+          path: /usr/local/Cellar/xcodegen
+          key: xcodegen-2.49.1-macos15-intel-v1
+
       - name: Install XcodeGen
-        run: brew install xcodegen
+        run: |
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            if [ -d /usr/local/Cellar/xcodegen ]; then brew link xcodegen --overwrite || true; fi
+            if ! command -v xcodegen >/dev/null 2>&1; then brew install xcodegen; fi
+          fi
+          xcodegen --version
 
       - name: Generate Xcode project
         run: xcodegen generate --spec project.yml

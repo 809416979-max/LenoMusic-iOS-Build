@@ -49,7 +49,7 @@ final class LenoBridge {
 
         case "setPrefs":
             UserDefaults.standard.set(payload, forKey: prefsKey)
-            reply(cbId, true, parse(payload))
+            reply(cbId, true, p)
 
         // ---- 交给 JS 核心（lenocore.js） ----
         case "search", "resolve", "lyric", "charts":
