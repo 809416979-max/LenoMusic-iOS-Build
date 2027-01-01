@@ -16,6 +16,7 @@ targets:
         type: folder
         buildPhase: resources
     info:
+      path: LenoMusic/Info.plist
       properties:
         CFBundleDisplayName: LenoMusic
         CFBundleName: LenoMusic
