@@ -21,7 +21,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-15 # 自带 Xcode；公开仓库标准 runner 免费
+    runs-on: macos-14 # 自带 Xcode；公开仓库标准 runner 免费。macos-15/arm64 池常排队 15 分钟被取消，M1 池容量更大
     steps:
       - uses: actions/checkout@v4
 
