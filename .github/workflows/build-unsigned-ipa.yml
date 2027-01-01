@@ -21,7 +21,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-15 # 自带 Xcode；公开仓库标准 runner 免费。macos-14 镜像已于 2026-11-02 退役，macos-15 为当前最老的受支持镜像
+    runs-on: macos-15-intel # Intel 池，自带 Xcode；避开持续无容量的 arm64 池（macos-14 已于 2026-11-02 退役）
     steps:
       - uses: actions/checkout@v4
 
