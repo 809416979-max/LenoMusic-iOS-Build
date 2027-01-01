@@ -1,0 +1,14 @@
+# 本地凭据（切勿提交）
+.github-token
+*.token
+
+# 云编译/本地构建产物
+build/
+LenoMusic.xcodeproj/
+*.ipa
+*.app/
+Payload/
+
+# 系统文件
+.DS_Store
+Thumbs.db
